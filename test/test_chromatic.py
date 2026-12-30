@@ -138,4 +138,6 @@ def otherchip(x): x.game[70000] ^= 1
 installing("a new console", then=put_back); installing("then the game chip breaks", then=broken); installing("then a newer version", then=update)
 for name, fault in (("the new game chip doesn't start", "wontstart"), ("the game chip writes wrong", "badwrite"), ("the menu chip writes wrong", "badmenu")): installing(name, fault, "Your own versions are back", new=False)
 for name, k in (("bad cable", dict(fault="badcable", want="Try another cable")), ("another firmware", dict(change=other, want="0.14.0")), ("another game chip", dict(change=otherchip, want="game chip doesn't have")), ("damaged download", dict(fault="damaged", want="damaged")), ("the user says no", dict(answer="no", want="nothing was changed"))): installing(name, new=False, **k)
+root = pathlib.Path(c.__file__).resolve().parent; head = (root / "mcu/components/bt_port/console_name.h").read_text(); real = (root / "firmware/menu-chip.bin").read_bytes()
+ok(f'"{c.VERSION}"' in head and c.VERSION.encode() + b"\0" in real and c.VERSION in (root / "RELEASE.md").read_text(), f"version {c.VERSION} is the same in the script, the source, the firmware file and the release notes")
 print("failures:", bad); sys.exit(bool(bad))

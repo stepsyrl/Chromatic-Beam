@@ -18,6 +18,7 @@
 #include "display/low_batt_icon_ctl.h"
 #include "display/screen_transit_ctl.h"
 #include "system/bluetooth.h"
+#include "system/version.h"
 #include "system/silent.h"
 #include "system/player_num.h"
 #include "system/serial_num.h"
@@ -510,6 +511,20 @@ static void CreateMenuSystem(lv_obj_t *const pScreen)
     if ((eResult = Tab_AddItem(pList, &Bluetooth, pScreen)) != kOSD_Result_Ok)
     {
         ESP_LOGE(TAG, "%s tab item init failed %d", Bluetooth.Widget.Name, eResult);
+        return;
+    }
+
+    static TabItem_t Version = {
+        .Widget = {
+            .Name = "VERSION",
+            .fnDraw = Version_Draw,
+            .fnOnTransition = Version_OnTransition,
+        },
+    };
+
+    if ((eResult = Tab_AddItem(pList, &Version, pScreen)) != kOSD_Result_Ok)
+    {
+        ESP_LOGE(TAG, "%s tab item init failed %d", Version.Widget.Name, eResult);
         return;
     }
 

@@ -17,6 +17,7 @@ idf_component_register(SRCS
                         "status/fw.c"
                         "system/silent.c"
                         "system/bluetooth.c"
+                        "system/version.c"
                         "system/serial_num.c"
                         "system/player_num.c"
                     INCLUDE_DIRS

@@ -335,6 +335,7 @@ def show_log(name):
 HOME = pathlib.Path(os.environ.get("CHROMATIC_BT_HOME", pathlib.Path.home() / "chromatic-bt"))
 BACKUPS = HOME / "backups"
 FIRMWARE = HERE / "firmware"
+VERSION = "0.3.0"                           # what the console shows under SYSTEM > VERSION after installing
 
 # The only original versions this was made for. Anything else is refused.
 STOCK_FIRMWARE = "0.13.8"
@@ -563,7 +564,7 @@ def install():
         raise Stop(f"this Chromatic can't be used: {reason}. Nothing was changed")
     has = chip.read(CHIP_SIZE) == fill(game_new, CHIP_SIZE)
     chip.restart()
-    sure("\nThis replaces the firmware of your Chromatic. It is unofficial and experimental, and you do it at your own risk.\n"
+    sure(f"\nThis puts version {VERSION} on your Chromatic, in place of the firmware it has. It is unofficial and experimental, and you do it at your own risk.\n"
          "Games and saves are not touched. Keep it charged, switched on and plugged in until this says INSTALLED.", "INSTALL")
     console = come_back(mac)
     print("1 of 2: menu and Bluetooth...")
@@ -577,7 +578,8 @@ def install():
         if not good or not come_back(mac):
             put_back(mac, chip, old)
             raise Stop("not installed. Your own versions are back")
-    print("INSTALLED. On the Chromatic: SYSTEM > BLUETOOTH, press A, and pair it in this computer's Bluetooth settings.")
+    print("INSTALLED. On the Chromatic: SYSTEM > BLUETOOTH, press A, and pair it in this computer's Bluetooth settings.\n"
+          f"SYSTEM > VERSION should now show {VERSION}.")
 
 
 def put_back(mac, chip, old):

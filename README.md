@@ -16,6 +16,9 @@ Only what changed is sent and written, so a small update takes seconds.
 It makes a backup first (about 10 minutes). `python chromatic.py restore` puts everything back. It refuses consoles whose original
 versions it doesn't know: it needs menu firmware 0.13.8 and game chip 18.14.
 
+**Up to date?** Compare **SYSTEM > VERSION** on the Chromatic with the newest [release](https://github.com/stepsyrl/Chromatic-Beam/releases).
+No VERSION there means it's older than 0.3.0. To update, download the new package and run `install` again.
+
 ## Send a game
 
 1. On the Chromatic: **SYSTEM > BLUETOOTH**, press **A**. The first time, pair it in your computer's Bluetooth settings.

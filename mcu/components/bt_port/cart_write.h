@@ -89,3 +89,12 @@ typedef enum CartWriteSpeed {
 } CartWriteSpeed_t;
 
 void CartWrite_GetLog(CartWriteLog_t *pLog);
+
+// Which game chip version this is, as far as writing cartridges showed since the last restart.
+typedef enum CartWriteChip {
+    kCartWriteChip_Unknown,
+    kCartWriteChip_Old,         // no other speeds, or no writer at all
+    kCartWriteChip_New,
+} CartWriteChip_t;
+
+CartWriteChip_t CartWrite_GetChip(void);

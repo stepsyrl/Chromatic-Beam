@@ -82,6 +82,7 @@ static struct {
     _Atomic CartWriteError_t Error;
     atomic_uint Percent;
     atomic_uint ChipID;
+    _Atomic CartWriteChip_t GameChip;
     fnCartWriteSend_t fnSend;
     fnCartWriteSpeed_t fnSpeed;
     bool IsFast;
@@ -230,8 +231,10 @@ static bool Switch(const uint32_t Clocks)
         if (A.Value != (kSpeedMark | Clocks))
         {
             _Ctx.IsOldChip = true;
+            _Ctx.GameChip = kCartWriteChip_Old;
             return false;
         }
+        _Ctx.GameChip = kCartWriteChip_New;
         vTaskDelay(pdMS_TO_TICKS(kSwitch_ms));
     }
     _Ctx.fnSpeed((Clocks == 0) ? kSlowBaud : (kGameClock / Clocks));
@@ -268,6 +271,7 @@ static void TryFast(void)
         }
         if (IsClean())
         {
+            _Ctx.GameChip = kCartWriteChip_New;     // even if its answer got lost
             Log.Result[_Ctx.SpeedAt] = kCartWriteSpeed_Works;
             break;
         }
@@ -543,6 +547,7 @@ static CartWriteError_t WriteAll(bool *pIsOpen)
     Answer_t A;
     if (!Command(kOp_Status, 0, 0, kAnswer_ms, &A))
     {
+        _Ctx.GameChip = kCartWriteChip_Old;
         return kCartWriteError_NoWriter;
     }
     // All ones or all zeros: nothing drives the bus, so the contacts are bad. It may only be for a moment.
@@ -782,6 +787,11 @@ void CartWrite_GetStatus(CartWriteStatus_t *pStatus)
     *pStatus = (CartWriteStatus_t) {
         .State = _Ctx.State, .Error = _Ctx.Error, .Percent = _Ctx.Percent, .ChipID = _Ctx.ChipID,
     };
+}
+
+CartWriteChip_t CartWrite_GetChip(void)
+{
+    return _Ctx.GameChip;
 }
 
 void CartWrite_GetLog(CartWriteLog_t *pLog)

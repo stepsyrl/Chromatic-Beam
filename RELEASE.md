@@ -1,10 +1,9 @@
 **Unofficial and experimental. You use this at your own risk.**
 
-Download `chromatic-beam-0.2.0.zip`, unzip it, and follow the README. `python chromatic.py` shows a menu.
+Download `chromatic-beam-0.3.0.zip`, unzip it, and follow the README. `python chromatic.py` shows a menu.
 
-- **One Python file** instead of several programs. Written for Windows, macOS and Linux; so far only tried on Windows.
-- **Ready-made files for both chips**, so no Gowin software or licence is needed.
-- **Faster and more reliable writing:** the two chips no longer miss each other while the menu is open, and a lost Bluetooth connection carries on where it stopped.
-- **"Clean the cartridge"** instead of a confusing error when the cartridge makes bad contact.
+- **New: SYSTEM > VERSION** on the Chromatic shows which version it has, so you can tell if you're up to date.
+- It also shows whether the game chip is the new or the old one. It says "?" after each restart until a game is sent.
+- The installer says which version it puts on.
 
-Coming from 0.1? Run `python chromatic.py install`. It uses the backup you already have and only writes what is new.
+Coming from 0.1 or 0.2? Download this package and run `python chromatic.py install`. It uses the backup you already have and only writes what is new.
