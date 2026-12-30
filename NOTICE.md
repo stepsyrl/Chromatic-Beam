@@ -15,7 +15,7 @@ made for simulation only.
 The files in `fpga/esp32t/src/Gameboy_MiSTer` come from [Gameboy_MiSTer](https://github.com/MiSTer-devel/Gameboy_MiSTer),
 commit `44f43d5797cf6e67480c156b47974d6f1ca9ce4a`, unchanged. ModRetro uses them as a Git submodule.
 
-The ready-made ESP32 firmware in the releases also contains [ESP-IDF](https://github.com/espressif/esp-idf) v5.3, Apache NimBLE,
+The ready-made ESP32 firmware (`firmware/menu-chip.bin`) also contains [ESP-IDF](https://github.com/espressif/esp-idf) v5.3, Apache NimBLE,
 Espressif's Bluetooth controller library, which Espressif publishes only in compiled form, and [LVGL](https://lvgl.io). Their licences are in
 `third-party-licenses`.
 
@@ -23,15 +23,17 @@ Espressif's Bluetooth controller library, which Espressif publishes only in comp
 
 Made in December 2026.
 
+`firmware/game-chip.bin` is built from `fpga` plus those six locked Gowin files, taken from ModRetro's repository, with Gowin EDA V1.9.12.04.
+
 **`mcu`** - new: `components/bt_port`, `components/osd/system/bluetooth.*`, `sdkconfig.bt`. Changed: `components/osd/CMakeLists.txt`,
 `components/osd/osd_default.c`, `main/CMakeLists.txt`, `main/fpga_rx.c`, `main/fpga_tx.c`, `main/fpga_tx.h`, `main/main.c`,
 `main/pwrmgr.c`.
 
 **`fpga`** - new: `esp32t/src/rtl/BSP/cart_writer.v`. Changed: `esp32t/evt1_x2.gprj`, `esp32t/src/top.v`,
 `esp32t/src/rtl/BSP/system_monitor.sv`, `esp32t/src/rtl/BSP/uart/uart.v`. Left out: the six locked Gowin files listed in
-`tool/locked_files.json`.
+`fpga/locked_files.json`.
 
-`tool`, `pc`, `test` and `docs` are new.
+`chromatic.py` and `test` are new.
 
 ## Names
 

@@ -54,6 +54,7 @@ static const char* const WriteErrors[] = {
     [kCartWriteError_NoGame]      = "NO GAME\nA: RETRY B: OK",
     [kCartWriteError_Lost]        = "GAME CHIP\nSTOPPED\nA: RETRY B: OK",
     [kCartWriteError_Memory]      = "NOT ENOUGH\nMEMORY\nA: RETRY B: OK",
+    [kCartWriteError_NoContact]   = "CLEAN THE\nCARTRIDGE\nA: RETRY B: OK",
     [kCartWriteError_Write]       = "CARTRIDGE\nERROR\nA: RETRY B: OK",
 };
 

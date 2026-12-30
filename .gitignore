@@ -8,9 +8,9 @@
 *.gbc
 *.sav
 *.vvp
-bluetooth-firmware.sha256
 __pycache__/
 mcu/build/
 fpga/esp32t/impl/pnr/
 fpga/esp32t/impl/gwsynthesis/
 !fpga/esp32t/src/rtl/BSP/regs.bin
+!firmware/*.bin

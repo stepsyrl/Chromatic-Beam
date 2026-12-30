@@ -34,11 +34,18 @@ enum {
     kSpeedMark  = 0x53504400,
     kGameClock  = 8388608,      // the speeds below are clocks of this for each bit
     kNumSpeeds  = 4,
-    kProofs     = 8,            // questions that must all come through at the first try
+    kProofs     = 16,           // questions right after a switch
+    kProofRetries = 2,          // more than this asked twice: the link is not clean
+    kSpeedTries = 2,            // for one speed, before it counts as bad
+    kSwitchAnswer_ms = 100,
+    kOpenTries  = 3,
+    kOpenPause_ms = 100,
     kShortMax   = 2,            // for one page
     kSlowBaud   = 115200,
     kSwitch_ms  = 20,           // the game chip switches 4 ms after its answer
-    kGiveUp_ms  = 1300,         // it goes back by itself after 1 s of silence
+    // It goes back by itself after 1 s of silence. And a switch in the middle of a byte can stop its transmitter until a
+    // 24 bit counter comes round, 2 s later: together with the questions before this, that is over too.
+    kGiveUp_ms  = 1900,
     kFlushLen   = 300,          // ends any message it is stuck in
 
     kFlag_Present = 0x80, kFlag_Dropped = 0x40, kFlag_Verify = 0x08, kFlag_Timeout = 0x04, kFlag_Busy = 0x02, kFlag_Open = 0x01,
@@ -123,9 +130,9 @@ void CartWrite_OnAnswer(const uint8_t *pAnswer, const size_t Len)
 }
 
 // Sends one command and waits for its own answer. Commands are repeated if either gets lost, which is safe for all of them.
-static bool Ask(const uint8_t Op, const uint32_t Addr, const uint8_t Arg, const uint32_t Wait_ms, Answer_t *pAnswer)
+static bool AskTimes(const int32_t Tries, const uint8_t Op, const uint32_t Addr, const uint8_t Arg, const uint32_t Wait_ms, Answer_t *pAnswer)
 {
-    for (int32_t Try = 0; Try < kTries; Try++)
+    for (int32_t Try = 0; Try < Tries; Try++)
     {
         Log.Retries += (Try > 0) ? 1 : 0;
         const uint8_t Tag = ++_Ctx.Tag;
@@ -150,11 +157,16 @@ static bool Ask(const uint8_t Op, const uint32_t Addr, const uint8_t Arg, const 
             Used = xTaskGetTickCount() - Start;
         }
     }
-    if (Log.Unanswered++ == 0)
+    if ((Tries > 1) && (Log.Unanswered++ == 0))    // a single try is only for answers that may get lost
     {
         Log.TroubleAt = ((uint32_t)Op << 24) | Addr;
     }
     return false;
+}
+
+static bool Ask(const uint8_t Op, const uint32_t Addr, const uint8_t Arg, const uint32_t Wait_ms, Answer_t *pAnswer)
+{
+    return AskTimes(kTries, Op, Addr, Arg, Wait_ms, pAnswer);
 }
 
 static uint32_t Now_ms(void)
@@ -203,22 +215,42 @@ static bool Command(const uint8_t Op, const uint32_t Addr, const uint8_t Arg, co
     return Ask(Op, Addr, Arg, Wait_ms, pAnswer);
 }
 
-// Asks for another speed at the present one. 0 is the normal speed.
+// Asks for another speed at the present one and changes to it. 0 is the normal speed.
+// The game chip switches 4 ms after it decided to answer. If it was still busy sending something else, its answer goes out
+// too late, half at the new speed, and is lost. So no answer does not mean no: the caller finds out by using the new speed.
 static bool Switch(const uint32_t Clocks)
 {
     Answer_t A;
-    if (!Ask(kOp_Speed, 0, (uint8_t)Clocks, kAnswer_ms, &A) || ((A.Flags & kFlag_Open) == 0))
+    if (AskTimes(1, kOp_Speed, 0, (uint8_t)Clocks, kSwitchAnswer_ms, &A))
     {
-        return false;
+        if ((A.Flags & kFlag_Open) == 0)
+        {
+            return false;
+        }
+        if (A.Value != (kSpeedMark | Clocks))
+        {
+            _Ctx.IsOldChip = true;
+            return false;
+        }
+        vTaskDelay(pdMS_TO_TICKS(kSwitch_ms));
     }
-    if (A.Value != (kSpeedMark | Clocks))
-    {
-        _Ctx.IsOldChip = true;
-        return false;
-    }
-    vTaskDelay(pdMS_TO_TICKS(kSwitch_ms));
     _Ctx.fnSpeed((Clocks == 0) ? kSlowBaud : (kGameClock / Clocks));
     _Ctx.IsFast = (Clocks != 0);
+    return true;
+}
+
+// True if questions and answers get through at the present speed.
+static bool IsClean(void)
+{
+    Answer_t A;
+    const uint32_t Before = Log.Retries;
+    for (int32_t i = 0; i < kProofs; i++)
+    {
+        if (!Ask(kOp_Status, 0, 0, kFastAnswer_ms, &A) || (Log.Retries - Before > kProofRetries))
+        {
+            return false;
+        }
+    }
     return true;
 }
 
@@ -226,6 +258,7 @@ static bool Switch(const uint32_t Clocks)
 static void TryFast(void)
 {
     const uint32_t Start = Now_ms();
+    int32_t Try = 0;
     while ((_Ctx.fnSpeed != NULL) && !_Ctx.IsFast && !_Ctx.IsOldChip && (_Ctx.SpeedAt < kNumSpeeds))
     {
         if (!Switch(Speeds[_Ctx.SpeedAt]))
@@ -233,22 +266,16 @@ static void TryFast(void)
             Log.Result[_Ctx.SpeedAt] = _Ctx.IsOldChip ? kCartWriteSpeed_OldChip : kCartWriteSpeed_NotTried;
             break;
         }
-
-        Answer_t A;
-        const uint32_t Before = Log.Retries;
-        bool Ok = true;
-        for (int32_t i = 0; Ok && (i < kProofs); i++)
-        {
-            Ok = Ask(kOp_Status, 0, 0, kFastAnswer_ms, &A) && (Log.Retries == Before);
-        }
-        if (Ok)
+        if (IsClean())
         {
             Log.Result[_Ctx.SpeedAt] = kCartWriteSpeed_Works;
+            break;
         }
-        else
+        LeaveFast();
+        if (++Try >= kSpeedTries)   // the first time, the question itself may have been lost
         {
             SpeedFailed(kCartWriteSpeed_NoAnswer);
-            LeaveFast();
+            Try = 0;
         }
     }
     Log.Speed_ms += Now_ms() - Start;
@@ -260,9 +287,9 @@ static void StepDown(void)
     const uint32_t Start = Now_ms();
     SpeedFailed(kCartWriteSpeed_TooFast);
     const uint32_t Clocks = (_Ctx.SpeedAt < kNumSpeeds) ? Speeds[_Ctx.SpeedAt] : 0;
-    if (!Switch(Clocks))
+    if (!Switch(Clocks) || !IsClean())
     {
-        LeaveFast();
+        LeaveFast();    // the next page tries again
     }
     else if (Clocks != 0)
     {
@@ -518,11 +545,20 @@ static CartWriteError_t WriteAll(bool *pIsOpen)
     {
         return kCartWriteError_NoWriter;
     }
-    if (!Command(kOp_Open, 0, 0, kAnswer_ms, &A) || ((A.Flags & kFlag_Open) == 0))
+    // All ones or all zeros: nothing drives the bus, so the contacts are bad. It may only be for a moment.
+    for (int32_t Try = 0; Try < kOpenTries; Try++)
     {
-        return kCartWriteError_NoCart;
+        if (!Command(kOp_Open, 0, 0, kAnswer_ms, &A) || ((A.Flags & kFlag_Open) == 0))
+        {
+            return kCartWriteError_NoCart;
+        }
+        *pIsOpen = true;
+        if ((A.Value != 0xFFFFFFFF) && (A.Value != 0))
+        {
+            break;
+        }
+        vTaskDelay(pdMS_TO_TICKS(kOpenPause_ms));
     }
-    *pIsOpen = true;
     _Ctx.ChipID = A.Value;
 
     const Chip_t *pChip = NULL;
@@ -535,7 +571,7 @@ static CartWriteError_t WriteAll(bool *pIsOpen)
     }
     if (pChip == NULL)
     {
-        return kCartWriteError_UnknownCart;
+        return ((A.Value == 0xFFFFFFFF) || (A.Value == 0)) ? kCartWriteError_NoContact : kCartWriteError_UnknownCart;
     }
     if (_Ctx.Size > pChip->Size)
     {
@@ -621,6 +657,24 @@ static CartWriteError_t WriteAll(bool *pIsOpen)
     return eError;
 }
 
+// Restarts the game. If this gets lost, the game chip does it by itself after 16 s.
+static void Close(void)
+{
+    Answer_t A;
+    if (_Ctx.IsFast)
+    {
+        // Closing also ends the fast link, so this answer can get lost like the one in Switch
+        (void)AskTimes(1, kOp_Close, 0, 0, kSwitchAnswer_ms, &A);
+        vTaskDelay(pdMS_TO_TICKS(kSwitch_ms));
+        GoSlow();
+        if (Ask(kOp_Status, 0, 0, kAnswer_ms, &A) && ((A.Flags & kFlag_Open) == 0))
+        {
+            return;
+        }
+    }
+    (void)Ask(kOp_Close, 0, 0, kAnswer_ms, &A);
+}
+
 static void Task(void *arg)
 {
     (void)arg;
@@ -641,13 +695,7 @@ static void Task(void *arg)
     Log.ClocksUsed = _Ctx.IsFast ? Speeds[_Ctx.SpeedAt] : 0;
     if (IsOpen)
     {
-        // Restarts the game. If this gets lost, the game chip does it by itself after 16 s.
-        Answer_t A;
-        (void)Ask(kOp_Close, 0, 0, kAnswer_ms, &A);
-    }
-    if (_Ctx.IsFast)
-    {
-        GoSlow();   // closing put the game chip back to normal as well
+        Close();
     }
 
     Log.Total_ms = Now_ms() - Start;

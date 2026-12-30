@@ -58,6 +58,7 @@ static uint8_t RxQueueBuf[kRxQueueLen * sizeof(BtPortMsg_t)];
 static uint8_t OwnAddrType;
 static uint16_t StatHandle;
 static uint16_t MapHandle;
+static atomic_uint SumsWaiting;  // checksums in the queue: until they are compared, the map is an old one
 static atomic_uint NextRead;     // 'M' or 'L': what the next status read gives in place of the status, once
 
 static const ble_uuid128_t SvcId = BLE_UUID128_INIT(0x01,0x9a,0x5c,0x1e,0x77,0x42,0x4b,0x8f,0xa1,0x3d,0x6e,0x20,0x00,0x00,0x4d,0x43);
@@ -67,6 +68,13 @@ static const ble_uuid128_t StId  = BLE_UUID128_INIT(0x01,0x9a,0x5c,0x1e,0x77,0x4
 static const ble_uuid128_t MapId = BLE_UUID128_INIT(0x01,0x9a,0x5c,0x1e,0x77,0x42,0x4b,0x8f,0xa1,0x3d,0x6e,0x20,0x03,0x00,0x4d,0x43);
 
 static void Advertise(void);
+
+static void GetMap(GameStoreMap_t *pMap)
+{
+    const bool IsOld = (SumsWaiting != 0);  // looked at first: they are counted off after the compare
+    GameStore_GetMap(pMap);
+    pMap->IsComplete = (pMap->IsComplete && !IsOld) ? 1 : 0;
+}
 
 static uint32_t Now_ms(void)
 {
@@ -90,7 +98,7 @@ static int OnAccess(uint16_t conn, uint16_t attr, struct ble_gatt_access_ctxt *c
         if (Want == 'M')
         {
             GameStoreMap_t Map;
-            GameStore_GetMap(&Map);
+            GetMap(&Map);
             return (os_mbuf_append(c->om, &Map, sizeof(Map)) == 0) ? 0 : BLE_ATT_ERR_INSUFFICIENT_RES;
         }
         if (Want == 'L')
@@ -116,7 +124,7 @@ static int OnAccess(uint16_t conn, uint16_t attr, struct ble_gatt_access_ctxt *c
     if (attr == MapHandle)
     {
         GameStoreMap_t Map;
-        GameStore_GetMap(&Map);
+        GetMap(&Map);
         return (os_mbuf_append(c->om, &Map, sizeof(Map)) == 0) ? 0 : BLE_ATT_ERR_INSUFFICIENT_RES;
     }
 
@@ -131,6 +139,12 @@ static int OnAccess(uint16_t conn, uint16_t attr, struct ble_gatt_access_ctxt *c
         return 0;
     }
 
+    const bool IsSums = (Msg.Len > 0) && (Msg.Data[0] == 'P');
+    if (IsSums)
+    {
+        SumsWaiting++;
+    }
+
     // Waiting here is what slows a fast sender down: the radio takes no more until this returns.
     for (int32_t Try = 0; (Try < kRoomTries) && !StopRequested; Try++)
     {
@@ -138,6 +152,10 @@ static int OnAccess(uint16_t conn, uint16_t attr, struct ble_gatt_access_ctxt *c
         {
             return 0;
         }
+    }
+    if (IsSums)
+    {
+        SumsWaiting--;
     }
     return BLE_ATT_ERR_INSUFFICIENT_RES;
 }
@@ -344,6 +362,10 @@ static void CtlTask(void *arg)
             if (xQueueReceive(RxQueue, &Msg, pdMS_TO_TICKS(kCtlTick_ms)) == pdTRUE)
             {
                 CartWrite_OnGameMessage(Msg.Data, Msg.Len);
+                if ((Msg.Len > 0) && (Msg.Data[0] == 'P'))
+                {
+                    SumsWaiting--;
+                }
             }
 
             const BtPortState_t Curr = State;
@@ -381,6 +403,7 @@ static void CtlTask(void *arg)
 
     PairCode = 0;
     NextRead = 0;
+    SumsWaiting = 0;
     Conn = BLE_HS_CONN_HANDLE_NONE;
     (void)xQueueReset(RxQueue);
 

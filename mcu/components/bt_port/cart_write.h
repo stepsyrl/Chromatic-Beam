@@ -23,6 +23,7 @@ typedef enum CartWriteError {
     kCartWriteError_Lost,        // the game chip stopped answering
     kCartWriteError_Write,       // the cartridge does not keep what is written
     kCartWriteError_Memory,      // could not start. Nothing changed
+    kCartWriteError_NoContact,   // it is in, but does not answer. Nothing changed
 } CartWriteError_t;
 
 typedef struct CartWriteStatus {

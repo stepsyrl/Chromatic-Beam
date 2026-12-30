@@ -1,14 +1,10 @@
-**Experimental and unofficial. Not made or supported by ModRetro. You use this at your own risk.**
+**Unofficial and experimental. You use this at your own risk.**
 
-Beam your own Game Boy games to a ModRetro Chromatic cartridge over Bluetooth, with no cable.
+Download `chromatic-beam-0.2.0.zip`, unzip it, and follow the README. `python chromatic.py` shows a menu.
 
-**Download `chromatic-beam-0.1.0.zip` below**, unpack it, and double-click `chromatic-bt.bat`. It guides you through the rest.
+- **One Python file** instead of several programs. Written for Windows, macOS and Linux; so far only tried on Windows.
+- **Ready-made files for both chips**, so no Gowin software or licence is needed.
+- **Faster and more reliable writing:** the two chips no longer miss each other while the menu is open, and a lost Bluetooth connection carries on where it stopped.
+- **"Clean the cartridge"** instead of a confusing error when the cartridge makes bad contact.
 
-- **You need:** Windows 10 or 11, Python 3.12 or newer, a USB data cable, about 6 GB of space, and your own free Gowin licence. The tool shows how to get it.
-- **Only for** consoles with the original versions 0.13.8 (Bluetooth chip) and 18.14 (game chip). Everything else is refused.
-- Your PC builds the game chip file itself. That can take 10 minutes or more.
-- `install` copies both chips to your PC first. `restore` puts them back.
-
-**Tested on one real console**, from the original versions: check, backup, install, restore and sending games. If something goes wrong, the console may not start until it is repaired over USB.
-
-The full source of the ready-made ESP32 firmware is in the `mcu` folder of this same version.
+Coming from 0.1? Run `python chromatic.py install`. It uses the backup you already have and only writes what is new.
