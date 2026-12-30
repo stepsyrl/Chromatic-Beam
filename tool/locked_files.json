@@ -1,0 +1,11 @@
+{
+  "from": "https://raw.githubusercontent.com/ModRetro/oss-chromatic-console-fpga/a01aa375147943cbcd4a41f41585220d55e0c28a/",
+  "sha256": {
+    "esp32t/src/fifo1k/fifo1k.v": "160e994e91d3d05d77c7e926ea8f1d08543c668d984e34998286eaee0c9cb2eb",
+    "esp32t/src/rtl/BSP/uart/fixed_point_divider/fixed_point_divider.v": "f0aa424d9f6e1338fe771f28e22b8110d4e92eae7b40406f51ce3c5c32249ed2",
+    "esp32t/src/rtl/USB/USBUVCUART/color_space_convertor/color_space_convertor.v": "8193de89f8eca09c8c0a6e6c519b4fa0f80bac1cb4e8e7d8dc5b1c09326cb822",
+    "esp32t/src/rtl/USB/USBUVCUART/fifo_video/fifo_video.v": "bf91af274b8eaceaea6c33afc5905cf2d5c7d9370fab547ac01c2403af146eeb",
+    "esp32t/src/rtl/USB/USBUVCUART/usb2_0_softphy/usb2_0_softphy_encryption.v": "14da16d7fc97eda2b0440fe33a7dec49f90e07dc4c001f42a93ae7bd752b5658",
+    "esp32t/src/rtl/USB/USBUVCUART/usb_device_controller/usb_device_controller.v": "3012d24a21bedfb65358daec2b6d9eb4f21ebdff393422b32c236c309f6752b2"
+  }
+}
