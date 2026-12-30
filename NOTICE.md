@@ -15,6 +15,10 @@ made for simulation only.
 The files in `fpga/esp32t/src/Gameboy_MiSTer` come from [Gameboy_MiSTer](https://github.com/MiSTer-devel/Gameboy_MiSTer),
 commit `44f43d5797cf6e67480c156b47974d6f1ca9ce4a`, unchanged. ModRetro uses them as a Git submodule.
 
+The ready-made ESP32 firmware in the releases also contains [ESP-IDF](https://github.com/espressif/esp-idf) v5.3, Apache NimBLE,
+Espressif's Bluetooth controller library, which Espressif publishes only in compiled form, and [LVGL](https://lvgl.io). Their licences are in
+`third-party-licenses`.
+
 ## Changes
 
 Made in December 2026.

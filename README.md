@@ -18,8 +18,8 @@ Send your own Game Boy and Game Boy Color games from a Windows PC to a cartridge
 |---|---|
 | First working version | 4 to 5 minutes |
 | Now, all of it | 42 s |
-| Now, small update (2 of 64 parts changed) | 36 s, on a write that did not use the faster link |
-| Now, the same game again | 3 s (compared, nothing written) |
+| Now, small update (2 of 64 parts changed) | 11 s, of which 3 s Bluetooth |
+| Now, the same game again | 3 to 8 s (compared, nothing written) |
 
 Measured on one console with one cartridge. Yours may differ. The first send of a big game still takes minutes.
 
@@ -29,10 +29,9 @@ Measured on one console with one cartridge. Yours may differ. The first send of 
    message almost 4 times quicker.
 2. **Only what changed.** The PC sends a checksum for every 4 KB. The console keeps the parts it already has.
 3. **Less rewriting.** The cartridge is compared first. Parts, or whole 64 KB blocks, that are the same are left alone.
-4. **Packing.** Each 4 KB part is compressed, and unpacked by the decompressor in the ESP32's ROM. *New, tested only in a
-   simulator.*
-5. **A faster link between the two chips** while the cartridge is written. *On the one real console it was tried on, it worked
-   sometimes and fell back to the normal speed at other times. The cause is not known yet.*
+4. **Packing.** Each 4 KB part is compressed, and unpacked by the decompressor in the ESP32's ROM. 
+5. **A faster link between the two chips** while the cartridge is written. The console tries four speeds and keeps the first
+   that comes through cleanly. On our console that is the second one, 3 times the normal speed.
 
 ## Is it safe for the cartridge?
 
@@ -50,9 +49,6 @@ You need a Windows 10 or 11 PC, [Python 3.12 or newer](https://www.python.org/do
 space, and a Chromatic with **exactly** these original versions: Bluetooth chip firmware 0.13.8 and game chip version 18.14.
 The tool refuses every other version.
 
-> **There is no release yet.** The ready-made ESP32 firmware comes with the first release, after a test on a real console.
-> Until then you can build, but `install` needs a firmware you built yourself (see below).
-
 1. Download the ZIP from the newest release and unpack it.
 2. Double-click `chromatic-bt.bat`. It asks before it downloads Gowin's software, then asks for your licence file. If you
    don't have one, leave it empty and it shows how to get one for free.
@@ -68,8 +64,9 @@ The tool refuses every other version.
 | `chromatic-bt restore` | Puts your own versions back |
 | `chromatic-bt send game.gbc` | Sends a game over Bluetooth |
 
-**What has been tested:** the tool's install, refusals and repairs were tested on simulated chips. The firmware has run on very
-few real consoles. The tool itself has not yet installed anything on a real console.
+**What has been tested:** `check`, `backup`, `install`, `restore` and `send` all worked on **one** real console, starting from the
+original versions. Refusals and repairs after a failed install were tested on simulated chips. The guided download of Gowin's
+software and of openFPGALoader has not been run from start to end on a clean PC yet.
 
 ### Why do I need a Gowin licence?
 

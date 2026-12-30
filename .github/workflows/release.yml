@@ -1,0 +1,21 @@
+name: release
+on:
+  push:
+    tags: ["v*"]
+permissions:
+  contents: write
+jobs:
+  release:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Check the firmware and make the ZIP
+        run: |
+          (cd tool && sha256sum -c bluetooth-firmware.sha256)
+          v="${GITHUB_REF_NAME#v}"
+          git archive --format=zip --prefix="chromatic-beam-$v/" -o "chromatic-beam-$v.zip" HEAD
+          sha256sum "chromatic-beam-$v.zip" > SHA256SUMS.txt
+      - name: Publish
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: gh release create "$GITHUB_REF_NAME" chromatic-beam-*.zip SHA256SUMS.txt --prerelease --title "chromatic-beam ${GITHUB_REF_NAME#v} (experimental)" --notes-file RELEASE.md
