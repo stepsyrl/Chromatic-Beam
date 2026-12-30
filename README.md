@@ -29,7 +29,7 @@ Measured on one console with one cartridge. Yours may differ. The first send of 
    message almost 4 times quicker.
 2. **Only what changed.** The PC sends a checksum for every 4 KB. The console keeps the parts it already has.
 3. **Less rewriting.** The cartridge is compared first. Parts, or whole 64 KB blocks, that are the same are left alone.
-4. **Packing.** Each 4 KB part is compressed, and unpacked by the decompressor in the ESP32's ROM. 
+4. **Packing.** Each 4 KB part is compressed, and unpacked by the decompressor in the ESP32's ROM.
 5. **A faster link between the two chips** while the cartridge is written. The console tries four speeds and keeps the first
    that comes through cleanly. On our console that is the second one, 3 times the normal speed.
 
@@ -53,16 +53,16 @@ The tool refuses every other version.
 2. Double-click `chromatic-bt.bat`. It asks before it downloads Gowin's software, then asks for your licence file. If you
    don't have one, leave it empty and it shows how to get one for free.
 3. It builds the game chip file on your PC. This can take 10 minutes or more.
-4. In a command window: `chromatic-bt check`, then `chromatic-bt install`.
+4. Open a terminal in that folder (right-click > Open in Terminal) and type `.\chromatic-bt check`, then `.\chromatic-bt install`.
 
 | Command | What it does |
 |---|---|
-| `chromatic-bt` | Guided start |
-| `chromatic-bt check` | Looks at your console, changes nothing |
-| `chromatic-bt backup` | Copies both chips to your PC, changes nothing |
-| `chromatic-bt install` | Makes the backup if there is none, then installs |
-| `chromatic-bt restore` | Puts your own versions back |
-| `chromatic-bt send game.gbc` | Sends a game over Bluetooth |
+| `.\chromatic-bt` | Guided start |
+| `.\chromatic-bt check` | Looks at your console, changes nothing |
+| `.\chromatic-bt backup` | Copies both chips to your PC, changes nothing |
+| `.\chromatic-bt install` | Makes the backup if there is none, then installs |
+| `.\chromatic-bt restore` | Puts your own versions back |
+| `.\chromatic-bt send game.gbc` | Sends a game over Bluetooth |
 
 **What has been tested:** `check`, `backup`, `install`, `restore` and `send` all worked on **one** real console, starting from the
 original versions. Refusals and repairs after a failed install were tested on simulated chips. The guided download of Gowin's

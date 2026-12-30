@@ -643,7 +643,7 @@ def start():
         print("The game chip file is already built:", CHIP_FILE)
     elif yes("Build the game chip file now?"):
         build(gw)
-    print("\nNext, with your Chromatic plugged in:  chromatic-bt check   and then   chromatic-bt install")
+    print("\nNext, with your Chromatic plugged in, in a terminal in this folder:  .\\chromatic-bt check   and then   .\\chromatic-bt install")
 
 
 def main(args):
